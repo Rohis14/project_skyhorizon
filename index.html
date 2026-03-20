@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyHorizon — Terbang Cerdas, Harga Jelas</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            sky: {
+              50:  '#f0f9ff',
+              100: '#e0f2fe',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            },
+            brand: {
+              orange: '#f97316',
+              dark:   '#0f172a',
+              navy:   '#1e3a5f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+    h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── Page routing ── */
+    html, body { overflow-x: hidden; }
+    .page {
+      display: none !important;
+      visibility: hidden;
+      height: 0;
+      overflow: hidden;
+    }
+    .page.active {
+      display: block !important;
+      visibility: visible;
+      height: auto;
+      overflow: visible;
+    }
+    #page-login.active,
+    #page-register.active {
+      display: flex !important;
+      min-height: 100vh;
+    }
+
+    /* ── Landing hero ── */
+    #hero-bg {
+      background-image: linear-gradient(to bottom, rgba(10,20,50,.55) 0%, rgba(10,20,50,.75) 100%),
+        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ── Homepage hero ── */
+    #home-hero-bg {
+      background-image: linear-gradient(120deg, rgba(2,132,199,.92) 0%, rgba(14,165,233,.80) 60%, rgba(249,115,22,.70) 100%),
+        url('https://images.unsplash.com/photo-1506012787146-f92b2d7d6d96?w=1600&q=80');
+      background-size: cover;
+      background-position: center bottom;
+    }
+
+    /* ── Card hover lift ── */
+    .card-lift { transition: transform .25s ease, box-shadow .25s ease; }
+    .card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.12); }
+
+    /* ── Gradient text ── */
+    .grad-text {
+      background: linear-gradient(135deg,#0ea5e9,#f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Pulse badge ── */
+    @keyframes pulseRing {
+      0%   { box-shadow: 0 0 0 0 rgba(249,115,22,.5); }
+      70%  { box-shadow: 0 0 0 10px rgba(249,115,22,0); }
+      100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+    }
+    .pulse-badge { animation: pulseRing 2s infinite; }
+
+    /* ── Search card glass ── */
+    .glass {
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.25);
+    }
+
+    /* ── Fade-in ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(24px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .55s ease both; }
+    .delay-1 { animation-delay:.1s; }
+    .delay-2 { animation-delay:.22s; }
+    .delay-3 { animation-delay:.34s; }
+    .delay-4 { animation-delay:.46s; }
+
+    /* ── Auth page ── */
+    .auth-left {
+      background-image: linear-gradient(160deg,rgba(2,100,180,.88),rgba(15,23,42,.95)),
+        url('https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=900&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ── Input focus ring ── */
+    input:focus { outline: none; box-shadow: 0 0 0 3px rgba(14,165,233,.35); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb { background:#94a3b8; border-radius:99px; }
+
+    /* ── Destination card ── */
+    .dest-card { position:relative; overflow:hidden; border-radius:1rem; cursor:pointer; }
+    .dest-card img { transition: transform .4s ease; }
+    .dest-card:hover img { transform: scale(1.07); }
+    .dest-overlay {
+      position:absolute; inset:0;
+      background: linear-gradient(to top, rgba(10,20,50,.8) 0%, transparent 55%);
+    }
+
+    /* ── Activity card ── */
+    .act-card { border-radius:.875rem; overflow:hidden; }
+    .act-card img { transition: transform .3s ease; }
+    .act-card:hover img { transform: scale(1.05); }
+
+    /* ── Navbar scroll effect ── */
+    #main-nav { transition: background .3s, box-shadow .3s; }
+    #main-nav.scrolled { background: rgba(255,255,255,.98) !important; box-shadow: 0 2px 20px rgba(0,0,0,.08); }
+
+    /* ── Stars ── */
+    .star::before { content:'★'; color:#f59e0b; }
+
+    /* Tab active */
+    .tab-btn.active { background:#0ea5e9; color:#fff; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 · LANDING
+════════════════════════════════════════════ -->
+<div id="page-landing" class="page active">
+
+  <!-- Hero -->
+  <section id="hero-bg" class="min-h-screen flex flex-col">
+    <!-- Nav -->
+    <nav class="flex items-center justify-between px-6 md:px-12 py-5">
+      <div class="flex items-center gap-3">
+        <!-- Logo icon -->
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="21" cy="21" r="21" fill="rgba(255,255,255,0.12)"/>
+          <path d="M21 8C21 8 11 13 11 21C11 26.523 15.477 31 21 31C26.523 31 31 26.523 31 21C31 13 21 8Z" fill="#f97316" opacity=".9"/>
+          <path d="M14 18L21 10L28 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="21" cy="22" r="4" fill="white"/>
+        </svg>
+        <span class="font-display font-800 text-white text-2xl tracking-tight">SkyHorizon</span>
+      </div>
+      <div class="hidden md:flex gap-8 text-white/80 text-sm font-medium">
+        <a href="#" class="hover:text-white transition">Penerbangan</a>
+        <a href="#" class="hover:text-white transition">Hotel</a>
+        <a href="#" class="hover:text-white transition">Paket Wisata</a>
+        <a href="#" class="hover:text-white transition">Bantuan</a>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="showPage('page-login')" class="text-white/90 hover:text-white text-sm font-medium px-4 py-2 rounded-lg border border-white/30 hover:border-white transition">Masuk</button>
+        <button onclick="showPage('page-register')" class="bg-brand-orange hover:bg-orange-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shadow-lg">Daftar</button>
+      </div>
+
+    </nav>
+
+    <!-- Hero content -->
+    <div class="flex-1 flex flex-col items-center justify-center text-center px-4 pb-20">
+      <span class="fade-up inline-flex items-center gap-2 bg-white/15 text-white text-xs font-semibold px-4 py-1.5 rounded-full border border-white/20 mb-6">
+        ✈️ &nbsp;500K+ penumpang puas setiap bulan
+      </span>
+      <h1 class="fade-up delay-1 font-display text-white text-5xl md:text-7xl font-800 leading-tight max-w-3xl mb-4">
+        SkyHorizon
+      </h1>
+      <p class="fade-up delay-2 text-white/80 text-xl md:text-2xl font-300 mb-3">Terbang Cerdas, Harga Jelas</p>
+      <p class="fade-up delay-3 text-white/60 text-base max-w-md mb-10">Bandingkan harga dari 15+ maskapai terpercaya dan dapatkan tiket terbaik dalam hitungan detik.</p>
+
+      <div class="fade-up delay-4 flex flex-wrap justify-center gap-4">
+        <button onclick="showPage('page-login')"
+          class="bg-brand-orange hover:bg-orange-500 text-white font-semibold text-base px-8 py-3.5 rounded-xl shadow-xl transition transform hover:-translate-y-0.5">
+          Mulai Booking
+        </button>
+        <button onclick="showPage('page-register')"
+          class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-base px-8 py-3.5 rounded-xl transition">
+          Daftar Gratis
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature pills -->
+    <div class="fade-up px-4 pb-10 flex flex-wrap justify-center gap-4">
+      <div class="glass rounded-2xl px-5 py-4 text-white text-center min-w-[140px]">
+        <div class="text-brand-orange font-display font-700 text-xl mb-0.5">Harga Transparan</div>
+        <div class="text-white/70 text-xs">Tidak ada biaya tersembunyi</div>
+      </div>
+      <div class="glass rounded-2xl px-5 py-4 text-white text-center min-w-[140px]">
+        <div class="text-brand-orange font-display font-700 text-xl mb-0.5">Booking Cepat</div>
+        <div class="text-white/70 text-xs">Proses dalam &lt; 3 menit</div>
+      </div>
+      <div class="glass rounded-2xl px-5 py-4 text-white text-center min-w-[140px]">
+        <div class="text-brand-orange font-display font-700 text-xl mb-0.5">Aman &amp; Terpercaya</div>
+        <div class="text-white/70 text-xs">Data terenkripsi penuh</div>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="glass border-t border-white/20 px-6 py-5 flex justify-center gap-12 text-white">
+      <div class="text-center">
+        <div class="font-display font-700 text-2xl">4.8<span class="text-brand-orange">/5.0</span></div>
+        <div class="text-white/60 text-xs mt-0.5">Rating</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-700 text-2xl">500K<span class="text-brand-orange">+</span></div>
+        <div class="text-white/60 text-xs mt-0.5">Pengguna</div>
+      </div>
+      <div class="text-center">
+        <div class="font-display font-700 text-2xl">24<span class="text-brand-orange">/7</span></div>
+        <div class="text-white/60 text-xs mt-0.5">Layanan</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 · LOGIN
+════════════════════════════════════════════ -->
+<div id="page-login" class="page" style="display:none; min-height:100vh; flex-direction:row">
+
+  <!-- Left panel -->
+  <div class="auth-left hidden lg:flex flex-col justify-between w-2/5 p-12">
+    <div>
+      <button onclick="showPage('page-landing')" class="flex items-center gap-2 text-white/80 hover:text-white text-sm mb-12 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Kembali
+      </button>
+      <div class="flex items-center gap-3 mb-10">
+        <svg width="36" height="36" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="21" fill="rgba(255,255,255,0.15)"/><path d="M21 8C21 8 11 13 11 21C11 26.523 15.477 31 21 31C26.523 31 31 26.523 31 21C31 13 21 8Z" fill="#f97316" opacity=".9"/><circle cx="21" cy="22" r="4" fill="white"/></svg>
+        <span class="font-display font-700 text-white text-2xl">SkyHorizon</span>
+      </div>
+      <h2 class="font-display text-white text-4xl font-700 leading-snug mb-4">Selamat datang<br/>kembali! ✈️</h2>
+      <p class="text-white/60 text-sm leading-relaxed">Masuk untuk mengakses pemesanan, riwayat perjalanan, dan penawaran eksklusif hanya untuk anggota.</p>
+    </div>
+    <div class="text-white/40 text-xs">© 2024 SkyHorizon. All rights reserved.</div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="flex-1 flex flex-col justify-center items-center bg-white px-6 py-12">
+    <!-- Mobile back -->
+    <div class="lg:hidden w-full max-w-md mb-6">
+      <button onclick="showPage('page-landing')" class="flex items-center gap-2 text-slate-500 hover:text-slate-800 text-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Kembali
+      </button>
+    </div>
+
+    <div class="w-full max-w-md">
+      <h1 class="font-display text-slate-900 text-3xl font-700 mb-1.5">Masuk ke SkyHorizon</h1>
+      <p class="text-slate-500 text-sm mb-8">Belum punya akun? <button onclick="showPage('page-register')" class="text-sky-600 font-semibold hover:underline">Daftar sekarang</button></p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+          <input type="email" placeholder="nama@email.com"
+            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm placeholder-slate-400 transition focus:border-sky-400"/>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1.5">
+            <label class="block text-sm font-medium text-slate-700">Kata sandi</label>
+            <a href="#" class="text-sky-600 text-xs hover:underline">Lupa kata sandi?</a>
+          </div>
+          <div class="relative">
+            <input type="password" id="login-pw" placeholder="••••••••"
+              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm placeholder-slate-400 transition focus:border-sky-400 pr-10"/>
+            <button onclick="togglePw('login-pw')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="showPage('page-home')"
+        class="mt-6 w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-3.5 rounded-xl transition shadow-md">
+        Masuk
+      </button>
+
+      <div class="flex items-center gap-3 my-6">
+        <div class="flex-1 h-px bg-slate-200"></div>
+        <span class="text-slate-400 text-xs font-medium">atau masuk dengan</span>
+        <div class="flex-1 h-px bg-slate-200"></div>
+      </div>
+
+      <div class="space-y-3">
+        <button class="w-full flex items-center justify-center gap-3 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google
+        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+            <svg class="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </button>
+          <button class="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Apple
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 · REGISTER
+════════════════════════════════════════════ -->
+<div id="page-register" class="page" style="display:none; min-height:100vh; flex-direction:row">
+
+  <!-- Left panel -->
+  <div class="auth-left hidden lg:flex flex-col justify-between w-2/5 p-12">
+    <div>
+      <button onclick="showPage('page-landing')" class="flex items-center gap-2 text-white/80 hover:text-white text-sm mb-12 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Kembali
+      </button>
+      <div class="flex items-center gap-3 mb-10">
+        <svg width="36" height="36" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="21" fill="rgba(255,255,255,0.15)"/><path d="M21 8C21 8 11 13 11 21C11 26.523 15.477 31 21 31C26.523 31 31 26.523 31 21C31 13 21 8Z" fill="#f97316" opacity=".9"/><circle cx="21" cy="22" r="4" fill="white"/></svg>
+        <span class="font-display font-700 text-white text-2xl">SkyHorizon</span>
+      </div>
+      <h2 class="font-display text-white text-4xl font-700 leading-snug mb-4">Mulai perjalanan<br/>impianmu 🌏</h2>
+      <p class="text-white/60 text-sm leading-relaxed">Daftar gratis dan nikmati harga terbaik, promo eksklusif, dan layanan 24/7 langsung di genggamanmu.</p>
+    </div>
+    <div class="text-white/40 text-xs">© 2024 SkyHorizon. All rights reserved.</div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="flex-1 flex flex-col justify-center items-center bg-white px-6 py-12 overflow-y-auto">
+    <div class="lg:hidden w-full max-w-md mb-6">
+      <button onclick="showPage('page-landing')" class="flex items-center gap-2 text-slate-500 hover:text-slate-800 text-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Kembali
+      </button>
+    </div>
+
+    <div class="w-full max-w-md">
+      <h1 class="font-display text-slate-900 text-3xl font-700 mb-1.5">Daftar akun baru</h1>
+      <p class="text-slate-500 text-sm mb-8">Sudah punya akun? <button onclick="showPage('page-login')" class="text-sky-600 font-semibold hover:underline">Masuk</button></p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Nama lengkap</label>
+          <input type="text" placeholder="Budi Santoso"
+            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm placeholder-slate-400 transition focus:border-sky-400"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+          <input type="email" placeholder="nama@email.com"
+            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm placeholder-slate-400 transition focus:border-sky-400"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Kata sandi</label>
+          <div class="relative">
+            <input type="password" id="reg-pw" placeholder="Min. 8 karakter"
+              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm placeholder-slate-400 transition focus:border-sky-400 pr-10"/>
+            <button onclick="togglePw('reg-pw')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 mt-5">
+        <input type="checkbox" id="tos" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-500 focus:ring-sky-400"/>
+        <label for="tos" class="text-slate-600 text-xs leading-relaxed">
+          Saya setuju dengan <a href="#" class="text-sky-600 hover:underline">Syarat &amp; Ketentuan</a> dan <a href="#" class="text-sky-600 hover:underline">Kebijakan Privasi</a> SkyHorizon
+        </label>
+      </div>
+
+      <button onclick="showPage('page-home')"
+        class="mt-6 w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-3.5 rounded-xl transition shadow-md">
+        Daftar Sekarang
+      </button>
+
+      <div class="flex items-center gap-3 my-6">
+        <div class="flex-1 h-px bg-slate-200"></div>
+        <span class="text-slate-400 text-xs font-medium">atau daftar dengan</span>
+        <div class="flex-1 h-px bg-slate-200"></div>
+      </div>
+
+      <div class="space-y-3">
+        <button class="w-full flex items-center justify-center gap-3 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google
+        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+            <svg class="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </button>
+          <button class="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl py-3 text-sm font-medium text-slate-700 transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Apple
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 4 · HOME (after login)
+════════════════════════════════════════════ -->
+<div id="page-home" class="page" style="display:none">
+
+  <!-- Navbar -->
+  <nav id="main-nav" class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <svg width="32" height="32" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="21" fill="#e0f2fe"/><path d="M21 8C21 8 11 13 11 21C11 26.523 15.477 31 21 31C26.523 31 31 26.523 31 21C31 13 21 8Z" fill="#f97316" opacity=".9"/><circle cx="21" cy="22" r="4" fill="white"/></svg>
+        <span class="font-display font-700 text-slate-900 text-xl">SkyHorizon</span>
+      </div>
+      <div class="hidden md:flex items-center gap-7 text-slate-600 text-sm font-medium">
+        <a href="#" class="text-sky-600 font-semibold">Penerbangan</a>
+        <a href="#" class="hover:text-slate-900 transition">Hotel</a>
+        <a href="#" class="hover:text-slate-900 transition">Paket wisata</a>
+        <a href="#" class="hover:text-slate-900 transition">Bantuan</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="relative p-2 text-slate-500 hover:text-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-brand-orange rounded-full pulse-badge"></span>
+        </button>
+        <button onclick="showPage('page-landing')" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 rounded-xl px-3 py-1.5 transition">
+          <div class="w-7 h-7 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">B</div>
+          <span class="text-sm font-medium text-slate-700 hidden sm:block">Budi</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero with search -->
+  <section id="home-hero-bg" class="pt-16 pb-0">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 pt-14 pb-0">
+      <div class="text-center mb-8">
+        <h1 class="font-display text-white text-4xl md:text-5xl font-700 mb-2">Cari Penerbangan Terbaik</h1>
+        <p class="text-white/80 text-base">Bandingkan harga dari 15+ maskapai terpercaya</p>
+      </div>
+
+      <!-- Search Card -->
+      <div class="bg-white rounded-2xl shadow-2xl p-5 md:p-7 max-w-5xl mx-auto -mb-8 relative z-10">
+        <!-- Trip type tabs -->
+        <div class="flex gap-2 mb-5">
+          <button class="tab-btn active text-xs font-semibold px-4 py-2 rounded-lg transition" onclick="setTab(this)">Sekali Jalan</button>
+          <button class="tab-btn text-xs font-semibold px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="setTab(this)">Pulang Pergi</button>
+          <button class="tab-btn text-xs font-semibold px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="setTab(this)">Multi Kota</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <!-- Dari -->
+          <div class="md:col-span-1">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Dari</label>
+            <div class="relative">
+              <svg class="absolute left-3 top-3 w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <input type="text" value="Jakarta (CGK)" class="w-full pl-8 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm font-medium focus:border-sky-400 transition"/>
+            </div>
+          </div>
+          <!-- Swap -->
+          <div class="hidden md:flex items-end justify-center pb-1">
+            <button class="w-8 h-8 rounded-full border-2 border-slate-200 flex items-center justify-center text-slate-400 hover:border-sky-400 hover:text-sky-500 transition mt-5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </button>
+          </div>
+          <!-- Ke -->
+          <div class="md:col-span-1">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Ke</label>
+            <div class="relative">
+              <svg class="absolute left-3 top-3 w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <input type="text" placeholder="Kota tujuan" class="w-full pl-8 pr-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-sky-400 transition"/>
+            </div>
+          </div>
+          <!-- Tanggal -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Berangkat</label>
+            <input type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:border-sky-400 transition"/>
+          </div>
+          <!-- Penumpang -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Penumpang</label>
+            <select class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:border-sky-400 transition bg-white">
+              <option>1 Dewasa</option>
+              <option>2 Dewasa</option>
+              <option>3 Dewasa</option>
+              <option>1 Dewasa, 1 Anak</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Search button -->
+        <div class="mt-4 flex justify-end">
+          <button class="bg-brand-orange hover:bg-orange-500 text-white font-semibold px-10 py-3 rounded-xl text-sm shadow-lg transition transform hover:-translate-y-0.5">
+            🔍 &nbsp;Cari Penerbangan
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <main class="max-w-7xl mx-auto px-4 md:px-8 pt-20 pb-16">
+
+    <!-- Promo banner -->
+    <div class="mt-6 mb-12 bg-gradient-to-r from-sky-600 to-sky-400 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4 overflow-hidden relative">
+      <div class="absolute -right-10 -top-10 w-60 h-60 bg-white/10 rounded-full"></div>
+      <div class="absolute right-20 bottom-0 w-32 h-32 bg-white/10 rounded-full"></div>
+      <div class="relative z-10">
+        <span class="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full inline-block mb-3">⚡ PROMO TERBATAS</span>
+        <h3 class="font-display text-white text-2xl md:text-3xl font-700 mb-1">Diskon Hingga 40%</h3>
+        <p class="text-white/80 text-sm">Untuk penerbangan domestik — berlaku hingga 31 Maret 2024</p>
+      </div>
+      <button class="relative z-10 bg-white text-sky-600 font-semibold px-6 py-3 rounded-xl text-sm hover:bg-sky-50 transition shadow-md whitespace-nowrap">
+        Klaim Promo →
+      </button>
+    </div>
+
+    <!-- Destinasi Populer -->
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-display text-slate-900 text-2xl font-700">Destinasi Populer</h2>
+        <a href="#" class="text-sky-600 text-sm font-semibold hover:underline">Lihat semua →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- Bali -->
+        <div class="dest-card card-lift h-56">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" class="w-full h-full object-cover" alt="Bali"/>
+          <div class="dest-overlay"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4">
+            <div class="text-white font-display font-700 text-lg">Bali</div>
+            <div class="text-white/70 text-xs mb-1">Indonesia</div>
+            <div class="text-brand-orange font-semibold text-sm">Mulai Rp 650.000<span class="text-white/60 text-xs font-normal">/org</span></div>
+          </div>
+        </div>
+
+        <!-- Singapura -->
+        <div class="dest-card card-lift h-56">
+          <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=600&q=80" class="w-full h-full object-cover" alt="Singapura"/>
+          <div class="dest-overlay"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4">
+            <div class="text-white font-display font-700 text-lg">Singapura</div>
+            <div class="text-white/70 text-xs mb-1">Singapura</div>
+            <div class="text-brand-orange font-semibold text-sm">Mulai Rp 3.200.000<span class="text-white/60 text-xs font-normal">/org</span></div>
+          </div>
+        </div>
+
+        <!-- Jepang -->
+        <div class="dest-card card-lift h-56">
+          <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80" class="w-full h-full object-cover" alt="Jepang"/>
+          <div class="dest-overlay"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4">
+            <div class="text-white font-display font-700 text-lg">Jepang</div>
+            <div class="text-white/70 text-xs mb-1">Asia Timur</div>
+            <div class="text-brand-orange font-semibold text-sm">Mulai Rp 7.900.000<span class="text-white/60 text-xs font-normal">/org</span></div>
+          </div>
+        </div>
+
+        <!-- Eropa -->
+        <div class="dest-card card-lift h-56">
+          <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80" class="w-full h-full object-cover" alt="Paris"/>
+          <div class="dest-overlay"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4">
+            <div class="text-white font-display font-700 text-lg">Paris</div>
+            <div class="text-white/70 text-xs mb-1">Eropa</div>
+            <div class="text-brand-orange font-semibold text-sm">Mulai Rp 14.500.000<span class="text-white/60 text-xs font-normal">/org</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Aktivitas Trending -->
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-display text-slate-900 text-2xl font-700">Aktivitas Trending</h2>
+        <a href="#" class="text-sky-600 text-sm font-semibold hover:underline">Lihat semua →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- Activity 1 -->
+        <div class="act-card card-lift bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
+          <div class="h-44 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&q=80" class="w-full h-full object-cover" alt="Museum"/>
+          </div>
+          <div class="p-4">
+            <div class="flex items-start justify-between mb-1">
+              <h4 class="font-semibold text-slate-900 text-sm">Tiket Museum Angkut</h4>
+              <span class="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full ml-2 whitespace-nowrap">Terlaris</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mb-2">
+              <span class="star"></span> 4.7/5 (63.656 ulasan)
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-slate-500 text-xs">Mulai dari</div>
+                <div class="text-brand-orange font-display font-700 text-base">Rp 100.000</div>
+              </div>
+              <button class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Beli</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity 2 -->
+        <div class="act-card card-lift bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
+          <div class="h-44 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80" class="w-full h-full object-cover" alt="Jatim Park"/>
+          </div>
+          <div class="p-4">
+            <div class="flex items-start justify-between mb-1">
+              <h4 class="font-semibold text-slate-900 text-sm">Tiket Jatim Park 3</h4>
+              <span class="bg-sky-100 text-sky-700 text-xs font-semibold px-2 py-0.5 rounded-full ml-2 whitespace-nowrap">Promo</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mb-2">
+              <span class="star"></span> 4.5/5 (48.455 ulasan)
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-slate-500 text-xs">Mulai dari</div>
+                <div class="text-brand-orange font-display font-700 text-base">Rp 34.000</div>
+              </div>
+              <button class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Beli</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity 3 -->
+        <div class="act-card card-lift bg-white border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
+          <div class="h-44 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1551524164-687a55dd1126?w=600&q=80" class="w-full h-full object-cover" alt="Trans Snow World"/>
+          </div>
+          <div class="p-4">
+            <div class="flex items-start justify-between mb-1">
+              <h4 class="font-semibold text-slate-900 text-sm">Trans Snow World Makassar</h4>
+              <span class="bg-orange-100 text-orange-600 text-xs font-semibold px-2 py-0.5 rounded-full ml-2 whitespace-nowrap">Populer</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mb-2">
+              <span class="star"></span> 4.3/5 (48.436 ulasan)
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-slate-500 text-xs">Mulai dari</div>
+                <div class="text-brand-orange font-display font-700 text-base">Rp 60.630</div>
+              </div>
+              <button class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Beli</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Maskapai Pilihan -->
+    <section class="mb-12">
+      <h2 class="font-display text-slate-900 text-2xl font-700 mb-6">Maskapai Terpercaya</h2>
+      <div class="flex flex-wrap items-center justify-around gap-6 bg-slate-50 rounded-2xl px-6 py-8">
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-sky-600 text-sm">GA</div>
+          <span class="text-slate-500 text-xs">Garuda</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-red-500 text-sm">LN</div>
+          <span class="text-slate-500 text-xs">Lion Air</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-orange-500 text-sm">BA</div>
+          <span class="text-slate-500 text-xs">Batik Air</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-blue-600 text-sm">CI</div>
+          <span class="text-slate-500 text-xs">Citilink</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-green-600 text-sm">AK</div>
+          <span class="text-slate-500 text-xs">AirAsia</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-purple-600 text-sm">SQ</div>
+          <span class="text-slate-500 text-xs">Singapore</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-cyan-600 text-sm">EK</div>
+          <span class="text-slate-500 text-xs">Emirates</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition cursor-pointer">
+          <div class="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center font-display font-700 text-slate-600 text-sm">+8</div>
+          <span class="text-slate-500 text-xs">Lainnya</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-brand-dark text-white px-4 md:px-8 py-10">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <svg width="28" height="28" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="21" fill="rgba(255,255,255,0.1)"/><path d="M21 8C21 8 11 13 11 21C11 26.523 15.477 31 21 31C26.523 31 31 26.523 31 21C31 13 21 8Z" fill="#f97316" opacity=".9"/><circle cx="21" cy="22" r="4" fill="white"/></svg>
+          <span class="font-display font-700 text-lg">SkyHorizon</span>
+        </div>
+        <p class="text-white/50 text-xs leading-relaxed">Platform pemesanan tiket penerbangan terpercaya di Indonesia.</p>
+      </div>
+      <div>
+        <h5 class="font-semibold text-sm mb-3">Produk</h5>
+        <ul class="space-y-2 text-white/50 text-xs">
+          <li><a href="#" class="hover:text-white transition">Penerbangan</a></li>
+          <li><a href="#" class="hover:text-white transition">Hotel</a></li>
+          <li><a href="#" class="hover:text-white transition">Paket Wisata</a></li>
+          <li><a href="#" class="hover:text-white transition">Aktivitas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="font-semibold text-sm mb-3">Perusahaan</h5>
+        <ul class="space-y-2 text-white/50 text-xs">
+          <li><a href="#" class="hover:text-white transition">Tentang Kami</a></li>
+          <li><a href="#" class="hover:text-white transition">Karir</a></li>
+          <li><a href="#" class="hover:text-white transition">Blog</a></li>
+          <li><a href="#" class="hover:text-white transition">Press</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="font-semibold text-sm mb-3">Bantuan</h5>
+        <ul class="space-y-2 text-white/50 text-xs">
+          <li><a href="#" class="hover:text-white transition">Pusat Bantuan</a></li>
+          <li><a href="#" class="hover:text-white transition">Kebijakan Privasi</a></li>
+          <li><a href="#" class="hover:text-white transition">Syarat & Ketentuan</a></li>
+          <li><a href="#" class="hover:text-white transition">Kontak</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 text-center text-white/30 text-xs">
+      © 2024 SkyHorizon. All rights reserved. Made with ❤️ in Indonesia.
+    </div>
+  </footer>
+</div>
+
+
+<!--  SCRIPTS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+<script>
+  // Pages that need flex layout
+  const flexPages = ['page-login', 'page-register'];
+
+  function showPage(id) {
+    // Hide ALL pages
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.remove('active');
+      p.style.display = 'none';
+    });
+    // Show target with correct display type
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      target.style.display = flexPages.includes(id) ? 'flex' : 'block';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+
+  // Init on load
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.page').forEach(p => {
+      if (!p.classList.contains('active')) {
+        p.style.display = 'none';
+      } else {
+        p.style.display = flexPages.includes(p.id) ? 'flex' : 'block';
+      }
+    });
+  });
+
+  function togglePw(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function setTab(btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.classList.add('bg-slate-100', 'text-slate-600');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('bg-slate-100', 'text-slate-600');
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('main-nav');
+    if (nav) {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }
+  });
+</script>
+</body>
+</html>
